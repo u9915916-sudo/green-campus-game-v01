@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綠色校園：淨零生活大挑戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            min-height: 100-vh;
+            overflow-x: hidden;
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        .transition-all-custom {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .answer-btn:active { transform: scale(0.98); }
+        .slide-in { animation: slideIn 0.5s ease-out forwards; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="app" class="max-w-4xl mx-auto">
+        <div id="main-menu" class="text-center py-12 slide-in">
+            <div class="mb-8">
+                <div class="inline-block p-4 bg-green-100 rounded-full mb-4">
+                    <svg class="w-16 h-16 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707m12.728 0A9 9 0 115.636 5.636m12.728 12.728L5.636 5.636"></path>
+                    </svg>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-green-800 mb-4">綠色校園：淨零生活大挑戰</h1>
+                <p class="text-lg text-green-700">掌握環保新知識，開啟永續淨零新生活！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-2xl mx-auto">
+                <button onclick="startGame('basic')" class="group p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transition-all-custom border-2 border-transparent hover:border-green-400">
+                    <div class="text-3xl mb-2">🌱</div>
+                    <div class="font-bold text-xl text-green-800 mb-1">基礎闖關</div>
+                    <div class="text-sm text-gray-500">適合初學者</div>
+                    <div class="text-xs text-green-600 mt-2 font-medium">日常環保習慣</div>
+                </button>
+                <button onclick="startGame('advanced')" class="group p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transition-all-custom border-2 border-transparent hover:border-emerald-400">
+                    <div class="text-3xl mb-2">🌟</div>
+                    <div class="font-bold text-xl text-green-800 mb-1">進階挑戰</div>
+                    <div class="text-sm text-gray-500">碳足跡與綠能</div>
+                    <div class="text-xs text-emerald-600 mt-2 font-medium">系統性減碳思維</div>
+                </button>
+                <button onclick="openStudyZone()" class="group p-6 bg-white rounded-3xl shadow-lg hover:shadow-xl transition-all-custom border-2 border-transparent hover:border-blue-400">
+                    <div class="text-3xl mb-2">📖</div>
+                    <div class="font-bold text-xl text-green-800 mb-1">測驗題庫解析</div>
+                    <div class="text-sm text-gray-500">預習所有內容</div>
+                    <div class="text-xs text-blue-600 mt-2 font-medium">50題完整解析</div>
+                </button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="hide glass-morphism rounded-3xl p-6 md:p-10 min-h-[500px] flex flex-col slide-in">
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="backToMenu()" class="text-gray-500 hover:text-green-600 flex items-center transition-colors">
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    退出
+                </button>
+                <div class="px-4 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold" id="game-badge">基礎闖關</div>
+                <div class="text-green-800 font-bold" id="progress-text">1 / 10</div>
+            </div>
+            
+            <div class="w-full bg-gray-200 h-2 rounded-full mb-8 overflow-hidden">
+                <div id="progress-bar" class="bg-green-500 h-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-center text-center">
+                <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-gray-800 mb-8">正在載入問題...</h2>
+                <div id="options-container" class="grid grid-cols-1 gap-4">
+                    <!-- 選項將動態生成 -->
+                </div>
+            </div>
+        </div>
+
+        <div id="feedback-overlay" class="hide fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl slide-in text-center">
+                <div id="feedback-icon" class="text-6xl mb-4">✅</div>
+                <h3 id="feedback-title" class="text-2xl font-bold mb-4 text-gray-800">回答正確！</h3>
+                <div class="bg-green-50 p-4 rounded-2xl mb-6 text-left">
+                    <p class="text-sm font-bold text-green-800 mb-1">知識點解析：</p>
+                    <p id="feedback-explanation" class="text-green-700 leading-relaxed italic">這裡會顯示詳細的知識說明...</p>
+                </div>
+                <button onclick="nextQuestion()" class="w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold text-lg shadow-lg transition-all-custom">
+                    進入下一題
+                </button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hide text-center py-12 slide-in">
+            <div class="glass-morphism rounded-3xl p-10 max-w-xl mx-auto">
+                <div class="text-8xl mb-6">🏆</div>
+                <h2 class="text-3xl font-bold text-green-800 mb-2">挑戰完成！</h2>
+                <p class="text-gray-600 mb-8">您是淨零綠生活的實踐先鋒</p>
+                
+                <div class="flex justify-center gap-8 mb-10">
+                    <div>
+                        <div class="text-4xl font-black text-green-600" id="final-score">0</div>
+                        <div class="text-sm text-gray-500 uppercase tracking-widest">最終得分</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-black text-blue-600" id="correct-count">0/10</div>
+                        <div class="text-sm text-gray-500 uppercase tracking-widest">答對題數</div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <button onclick="backToMenu()" class="w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold shadow-md transition-all">返回主選單</button>
+                    <button onclick="retryGame()" class="w-full py-4 bg-white border-2 border-green-600 text-green-600 hover:bg-green-50 rounded-2xl font-bold transition-all">再玩一次 (低重複出題)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="study-screen" class="hide glass-morphism rounded-3xl p-6 md:p-10 slide-in">
+            <div class="flex justify-between items-center mb-8 sticky top-0 bg-white/90 py-2 z-10 rounded-xl px-4">
+                <h2 class="text-2xl font-bold text-green-800">📖 測驗題庫完整解析</h2>
+                <button onclick="backToMenu()" class="bg-gray-100 hover:bg-gray-200 p-2 rounded-full px-6 transition-all text-sm font-bold">返回首頁</button>
+            </div>
+            <div class="space-y-12 max-h-[70vh] overflow-y-auto pr-4" id="study-list">
+                <!-- 內容動態填充 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 題庫定義 (25 基礎 + 25 進階 = 50 題)
+        const questions = {
+            basic: [],
+            advanced: []
+        };
+
+        // 填充基礎題 (範例簡化，實際程式會包含 25 題)
+        const basicData = [
+            ["隨手關燈可以減少什麼排放？", ["二氧化碳", "氧氣", "氮氣", "氦氣"], 0, "電力生產多依賴化石燃料，隨手關燈能直接減少電廠的碳排放。"],
+            ["垃圾分類中的「資源回收」是為了實現什麼經濟？", ["泡沫經濟", "循環經濟", "地攤經濟", "共享經濟"], 1, "循環經濟強調資源的回收再利用，減少廢棄物並延長產品壽命。"],
+            ["洗手時抹肥皂應該？", ["持續開水", "先關水", "開一半水", "沒差"], 1, "抹肥皂時先關水可節省每分鐘約 6-9 公升的水量。"],
+            ["冷氣設定在攝氏幾度最環保省電？", ["16-18度", "20-22度", "26-28度", "30-32度"], 2, "冷氣設定每調高1度，約可節省冷氣耗電量6%。"],
+            ["校園內最建議使用的交通工具是？", ["燃油機車", "汽車", "腳踏車或步行", "直升機"], 2, "步行與單車是零碳排的交通方式，對校園環境最友善。"],
+            ["哪種餐具最符合減塑生活？", ["免洗筷", "自備環保筷", "塑膠湯匙", "紙杯"], 1, "自備餐具可從源頭減少一次性廢棄物的產生。"],
+            ["淋浴優於泡澡的原因是？", ["水比較熱", "比較好玩", "節省用水量", "時間比較久"], 2, "淋浴通常比泡澡節省約 50% 以上的水量。"],
+            ["回收標誌由四個箭頭組成，代表什麼意義？", ["東西很新", "正在旋轉", "資源循環再利用", "禁止倒垃圾"], 2, "四個箭頭代表回收、處理、再造、消費的循環。"],
+            ["選購家電時，應優先選擇哪種標章？", ["節能標章", "可愛標章", "進口標章", "昂貴標章"], 0, "節能標章代表該產品能源效率高於標準。"],
+            ["購買在地食材的好處是？", ["比較貴", "減少運送里程與碳足跡", "包裝比較漂亮", "名字比較好聽"], 1, "縮短食物里程能大幅減少運輸過程產生的碳排放。"],
+            ["舊書可以如何處理最環保？", ["直接丟垃圾桶", "捐贈、交換或二手轉賣", "燒掉", "藏起來"], 1, "延續物品的使用壽命是循環經濟的核心。"],
+            ["什麼是「綠色消費」？", ["只買綠色的東西", "不買東西", "購買對環境衝擊較低的產品", "隨便買"], 2, "綠色消費指優先購買具標章、低污染、可回收的商品。"],
+            ["使用影印機時應盡量？", ["單面印刷", "放大印", "雙面印刷", "不印"], 2, "雙面印刷可節省 50% 的紙張消耗，減少森林砍伐。"],
+            ["刷牙時建議使用什麼盛水？", ["雙手", "漱口杯", "直接對龍頭", "不用水"], 1, "用漱口杯盛水刷牙，節水率可達 95% 以上。"],
+            ["學校哪裡可以找到飲水機？", ["走廊", "辦公室", "每個樓層", "以上皆是"], 3, "自備水壺利用校內飲水機，可減少瓶裝水購買。"],
+            ["「剩食」處理最好的方式是？", ["丟掉", "減少點餐量，吃完它", "隨便倒", "餵流浪貓"], 1, "廚餘處理過程亦會產生溫室氣體，吃多少點多少最正確。"],
+            ["搭乘電梯時，如果是1-3層樓建議？", ["坐電梯", "走樓梯", "坐輪椅", "跳上去"], 1, "走樓梯不僅健身，更能節省電梯啟動的電力。"],
+            ["洗衣服後，曬乾方式何者最節能？", ["烘衣機", "吹風機", "自然曬乾", "冷氣房陰乾"], 2, "陽光與自然風是零成本、零污染的乾燥方式。"],
+            ["買早餐時應？", ["索取塑膠袋", "自備提袋", "每次買新的提袋", "用衛生紙包"], 1, "減少塑膠袋使用，能降低海洋污染。"],
+            ["紙張回收前應先？", ["揉成團", "攤平並移除釘書針", "撕碎", "浸濕"], 1, "移除雜質並攤平能提高回收處理效率。"],
+            ["電腦暫時不用時應？", ["一直開著", "開啟螢幕保護程式", "設定為休眠或關閉螢幕", "摔掉"], 2, "螢幕是電腦最耗電的部分之一，休眠能有效省電。"],
+            ["哪種照明設備最省電？", ["白熾燈", "LED燈", "霓虹燈", "蠟燭"], 1, "LED燈泡比傳統燈泡省電 80% 以上。"],
+            ["洗澡水可以用來？", ["澆花、沖馬桶", "喝掉", "養魚", "不能用"], 0, "水資源二次利用是生活節水的重要一環。"],
+            ["購物時不主動索取什麼？", ["找錢", "發票", "塑膠吸管", "商品"], 2, "吸管對海洋生物危害極大且難以回收。"],
+            ["校園綠化對環境有什麼幫助？", ["變漂亮", "吸收二氧化碳、降溫", "招引昆蟲", "以上皆是"], 3, "植物光合作用能固碳，並透過蒸散作用降低校園溫度。"]
+        ];
+
+        const advancedData = [
+            ["「碳中和」的定義是什麼？", ["不排碳", "排放量與抵銷量達成平衡", "只准用煤炭", "把碳賣掉"], 1, "碳中和是指透過減碳與抵換，使排放到大氣中的二氧化碳淨值為零。"],
+            ["何謂「碳足跡」？", ["碳留下的腳印", "產品生命週期產生的溫室氣體總量", "碳的化學符號", "鞋子的成分"], 1, "包含產品從原料取得、製造、運輸、使用到廢棄的全過程排放。"],
+            ["我國設定在西元幾年達成「淨零轉型」目標？", ["2030年", "2045年", "2050年", "2080年"], 2, "2050 淨零轉型是全球共識，也是我國法定的目標。"],
+            ["下列何者不屬於再生能源？", ["太陽能", "風力", "天然氣", "地熱"], 2, "天然氣雖比煤乾淨，但仍是會枯竭且排碳的化石燃料。"],
+            ["「範疇三」排放通常指的是？", ["公司直接排放", "外購電力排放", "供應鏈及產品使用端排放", "員工呼吸"], 2, "範疇三往往是企業或組織中最難估算但佔比最大的碳足跡。"],
+            ["「溫室效應」主要是大氣中哪類氣體過多？", ["氧氣", "溫室氣體", "氬氣", "氫氣"], 1, "主要是二氧化碳、甲烷、氟氯碳化物等，會吸收紅外線能量使地表升溫。"],
+            ["以下哪種飲食碳足跡最高？", ["在地蔬菜", "牛肉", "豆腐", "米飯"], 1, "畜牧業尤其是反芻動物(牛)會排放大量甲烷且資源消耗大。"],
+            ["「循環設計」在產品開發階段就考慮？", ["價格", "如何被回收或修復", "顏色", "銷售量"], 1, "源頭設計決定了產品 80% 對環境的影響。"],
+            ["什麼是「碳匯(Carbon Sink)」？", ["碳的銀行", "能吸收儲存二氧化碳的森林、海洋等", "碳的工廠", "碳的交易所"], 1, "森林、海洋與泥炭地是自然的儲碳庫。"],
+            ["太陽能板是利用什麼將光能轉為電能？", ["光合作用", "光電效應", "電磁感應", "熱漲冷縮"], 1, "光電效應是物理現象，讓半導體受光照產生電流。"],
+            ["「減塑政策」的核心概念是？", ["買塑膠", "禁絕所有塑膠", "源頭減量、重複使用", "多買紙袋"], 2, "重點在於減少不必要的浪費與拋棄式習慣。"],
+            ["「ESG」指標中的 E 代表什麼？", ["教育(Education)", "能源(Energy)", "環境(Environment)", "經濟(Economy)"], 2, "ESG 分別代表環境保護、社會責任與公司治理。"],
+            ["哪種情況屬於「漂綠(Greenwashing)」？", ["把牆壁漆綠", "宣稱環保但實際行為相反", "多種樹", "研發綠能"], 1, "這是一種虛假的環保公關手段。"],
+            ["減少飛機旅行對哪項排放指標最有幫助？", ["水足跡", "個人碳足跡", "土足跡", "噪音足跡"], 1, "航空業是單位里程碳排放最高的交通方式。"],
+            ["「零廢棄」生活的五個R原則不包括？", ["拒絕(Refuse)", "減少(Reduce)", "回收(Recycle)", "轉售(Resell)"], 3, "標準 5R 為 Refuse, Reduce, Reuse, Repurpose, Recycle。"],
+            ["目前最受關注的氫能，哪種生產方式最綠？", ["灰氫", "藍氫", "綠氫", "黑氫"], 2, "綠氫是由再生能源電解水產生，過程幾乎零排碳。"],
+            ["為什麼要保護「濕地」以應對氣候變遷？", ["可以釣魚", "是極佳的天然儲碳庫", "好看", "防止蚊子"], 1, "濕地的固碳能力比森林還要強大。"],
+            ["「快時尚」對環境的危害主要是？", ["價格太便宜", "過度生產與大量水資源浪費", "款式太新", "布料太薄"], 1, "快時尚背後的紡織業是全球第二大污染產業。"],
+            ["家庭用電中，哪種電器通常是隱藏的「電力怪獸」？", ["老舊電冰箱", "LED燈", "手機充電器", "電風扇"], 0, "老舊家電能效極差，建議更換為一級能效產品。"],
+            ["校園設置「雨水貯留系統」可以？", ["發電", "提供非飲用水源", "好玩", "養殖大魚"], 1, "可用於澆灌與沖洗，減少自來水使用。"],
+            ["下列哪項不是「節能減碳」的系統性做法？", ["改善隔熱", "設備自動化監控", "多燒煤炭", "更換變頻空調"], 2, "系統性做法是指透過技術與結構優化。"],
+            ["購買家電時參考的「能源效率分級」，第幾級最省電？", ["第1級", "第3級", "第5級", "第10級"], 0, "1級代表最高能效，最為省電。"],
+            ["綠色建築的「生物多樣性指標」是為了？", ["讓建築物變森林", "維持基地生態系統平衡", "方便抓昆蟲", "增加房價"], 1, "旨在人與自然和諧共存。"],
+            ["何謂「產品生命週期(LCA)」？", ["產品保固期", "從搖籃到墳墓的環境影響評估", "產品賣得好的期間", "產品壞掉的時間"], 1, "LCA 是一種量化環境影響的科學方法。"],
+            ["實現「淨零校園」最重要的是？", ["政府撥款", "少數人努力", "全員參與及行為改變", "只種樹"], 2, "只有全校師生形成共識與改變習慣，才能真正永續。"]
+        ];
+
+        // 轉換資料格式
+        const formatQuestions = (data) => data.map((q, index) => ({
+            id: index,
+            text: q[0],
+            options: q[1],
+            answer: q[2],
+            explanation: q[3]
+        }));
+
+        questions.basic = formatQuestions(basicData);
+        questions.advanced = formatQuestions(advancedData);
+
+        // 遊戲狀態
+        let currentMode = 'basic';
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let seenQuestionIds = { basic: [], advanced: [] };
+
+        // 啟動遊戲
+        function startGame(mode) {
+            currentMode = mode;
+            currentIndex = 0;
+            score = 0;
+            
+            // 隨機抽題邏輯 (確保低重複率)
+            const allOfMode = questions[mode];
+            const seenIds = seenQuestionIds[mode];
+            
+            // 分類已看過與未看過的題目
+            const unseen = allOfMode.filter(q => !seenIds.includes(q.id));
+            const seen = allOfMode.filter(q => seenIds.includes(q.id));
+            
+            // 隨機選題：盡量選未看過的 (例如選 6 題)，剩下的從看過的選 (4 題)
+            const selected = [];
+            const shuffledUnseen = unseen.sort(() => 0.5 - Math.random());
+            const shuffledSeen = seen.sort(() => 0.5 - Math.random());
+            
+            // 抽 6 題未看過 (如果夠的話)
+            selected.push(...shuffledUnseen.slice(0, 6));
+            // 補足至 10 題
+            const need = 10 - selected.length;
+            selected.push(...shuffledSeen.slice(0, need));
+            
+            // 如果還不夠 (總數少於10)，從全部題目補
+            if(selected.length < 10) {
+                const remain = allOfMode.filter(q => !selected.includes(q));
+                selected.push(...remain.slice(0, 10 - selected.length));
+            }
+
+            currentQuestions = selected.sort(() => 0.5 - Math.random());
+            
+            // 更新已看過的 ID (這輪結束後存入)
+            currentQuestions.forEach(q => {
+                if(!seenIds.includes(q.id)) seenIds.push(q.id);
+            });
+            // 限制記憶庫大小，避免最後全變「看過」
+            if(seenIds.length > 15) seenIds.splice(0, 5);
+
+            document.getElementById('main-menu').classList.add('hide');
+            document.getElementById('game-screen').classList.remove('hide');
+            document.getElementById('game-badge').innerText = mode === 'basic' ? '基礎闖關' : '進階挑戰';
+            
+            renderQuestion();
+        }
+
+        // 渲染題目
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            document.getElementById('progress-text').innerText = `${currentIndex + 1} / 10`;
+            document.getElementById('progress-bar').style.width = `${(currentIndex + 1) * 10}%`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "answer-btn p-4 bg-white border-2 border-gray-100 rounded-2xl text-left hover:border-green-500 hover:bg-green-50 transition-all-custom font-medium text-gray-700 flex items-center";
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-3 text-xs font-bold text-gray-400">${String.fromCharCode(65 + i)}</span> ${opt}`;
+                btn.onclick = () => checkAnswer(i);
+                container.appendChild(btn);
+            });
+        }
+
+        // 檢查答案
+        function checkAnswer(choice) {
+            const q = currentQuestions[currentIndex];
+            const isCorrect = choice === q.answer;
+            
+            if(isCorrect) score += 10;
+            
+            // 顯示反饋彈窗
+            document.getElementById('feedback-icon').innerText = isCorrect ? '✅' : '❌';
+            document.getElementById('feedback-title').innerText = isCorrect ? '回答正確！' : '哎呀，答錯了...';
+            document.getElementById('feedback-title').className = isCorrect ? 'text-2xl font-bold mb-4 text-green-600' : 'text-2xl font-bold mb-4 text-red-500';
+            document.getElementById('feedback-explanation').innerText = q.explanation;
+            document.getElementById('feedback-overlay').classList.remove('hide');
+
+            if(isCorrect && currentIndex === 9 && score === 100) {
+                // 特殊彩蛋：全對
+            }
+        }
+
+        // 下一題
+        function nextQuestion() {
+            document.getElementById('feedback-overlay').classList.add('hide');
+            if(currentIndex < 9) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 顯示結果
+        function showResult() {
+            document.getElementById('game-screen').classList.add('hide');
+            document.getElementById('result-screen').classList.remove('hide');
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('correct-count').innerText = `${score/10}/10`;
+            
+            // 慶祝動畫
+            if(score >= 60) {
+                const duration = 3 * 1000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 3,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#22c55e', '#3b82f6', '#fbbf24']
+                    });
+                    confetti({
+                        particleCount: 3,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#22c55e', '#3b82f6', '#fbbf24']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        }
+
+        // 題庫專區
+        function openStudyZone() {
+            document.getElementById('main-menu').classList.add('hide');
+            document.getElementById('study-screen').classList.remove('hide');
+            
+            const list = document.getElementById('study-list');
+            list.innerHTML = '';
+            
+            const renderCategory = (title, qs, color) => {
+                const section = document.createElement('div');
+                section.innerHTML = `<h3 class="text-xl font-bold mb-6 text-${color}-600 border-b-2 border-${color}-100 pb-2">${title}</h3>`;
+                qs.forEach((q, i) => {
+                    const item = document.createElement('div');
+                    item.className = "bg-white p-6 rounded-2xl shadow-sm mb-4 border-l-4 border-" + color + "-400";
+                    item.innerHTML = `
+                        <p class="font-bold text-gray-800 mb-2">${i+1}. ${q.text}</p>
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            ${q.options.map((o, oi) => `<div class="text-sm ${oi === q.answer ? 'text-green-600 font-bold' : 'text-gray-400'}">${String.fromCharCode(65+oi)}. ${o} ${oi === q.answer ? '✓' : ''}</div>`).join('')}
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg text-xs text-gray-500 italic">
+                            解析：${q.explanation}
+                        </div>
+                    `;
+                    section.appendChild(item);
+                });
+                list.appendChild(section);
+            };
+
+            renderCategory('🌱 基礎闖關題庫 (共25題)', questions.basic, 'green');
+            renderCategory('🌟 進階挑戰題庫 (共25題)', questions.advanced, 'emerald');
+        }
+
+        function backToMenu() {
+            document.querySelectorAll('#app > div').forEach(div => div.classList.add('hide'));
+            document.getElementById('main-menu').classList.remove('hide');
+        }
+
+        function retryGame() {
+            document.getElementById('result-screen').classList.add('hide');
+            startGame(currentMode);
+        }
+    </script>
+</body>
+</html>
